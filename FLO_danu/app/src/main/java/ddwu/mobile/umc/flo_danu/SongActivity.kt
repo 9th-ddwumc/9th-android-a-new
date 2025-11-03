@@ -1,18 +1,61 @@
 package ddwu.mobile.umc.flo_danu
 
+import android.content.ComponentName
+import android.content.ServiceConnection
 import android.os.Bundle
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
 import android.view.View
 import android.widget.SeekBar
 import androidx.appcompat.app.AppCompatActivity
+import com.example.umc_9th.flo_clone.MusicService
 import ddwu.mobile.umc.flo_danu.data.Album
 import ddwu.mobile.umc.flo_danu.data.Song
 import ddwu.mobile.umc.flo_danu.databinding.ActivitySongBinding
+import kotlin.math.max
 
 class SongActivity : AppCompatActivity() {
 
     lateinit var binding: ActivitySongBinding
     private lateinit var song: Song
     private var timer: Timer? = null
+    private var musicService: MusicService? = null
+    private var bound = false
+
+    // 진행도 갱신(100ms)
+    private val handler = Handler(Looper.getMainLooper())
+    private val ticker = object : Runnable {
+        override fun run() {
+            musicService?.let { svc ->
+                val dur = max(svc.duration(), 1)
+                val pos = svc.position()
+                binding.songSeekBar.max = dur
+                binding.songSeekBar.progress = pos
+                binding.songCurrentTimeTv.text = formatMs(pos)
+                binding.songTotalTimeTv.text = formatMs(dur)
+                binding.songPlayPauseBtn.text = if (svc.isPlaying()) "Pause" else "Play"
+                // 재생 중일 때만 다음 tick
+                if (svc.isPlaying()) handler.postDelayed(this, 100)
+            }
+        }
+    }
+
+    private val connection = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
+            val binder = service as MusicService.MusicBinder
+            musicService = binder.getService()
+            bound = true
+            // 연결 즉시 1회 동기화 + 재생 중이면 ticker 시작
+            syncOnce()
+            if (musicService?.isPlaying() == true) startTicker()
+        }
+
+        override fun onServiceDisconnected(name: ComponentName?) {
+            bound = false
+            musicService = null
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -224,6 +267,30 @@ class SongActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun startTicker() {
+        handler.removeCallbacksAndMessages(null)
+        handler.post(ticker)
+    }
+
+    private fun syncOnce() {
+        musicService?.let { svc ->
+            val dur = max(svc.duration(), 1)
+            val pos = svc.position()
+            binding.songSeekBar.max = dur
+            binding.songSeekBar.progress = pos
+            binding.songCurrentTimeTv.text = formatMs(pos)
+            binding.songTotalTimeTv.text = formatMs(dur)
+            binding.songPlayPauseBtn.text = if (svc.isPlaying()) "Pause" else "Play"
+        }
+    }
+
+    private fun formatMs(ms: Int): String {
+        val totalSec = ms / 1000
+        val m = totalSec / 60
+        val s = totalSec % 60
+        return "%02d:%02d".format(m, s)
     }
 
     override fun onDestroy() {

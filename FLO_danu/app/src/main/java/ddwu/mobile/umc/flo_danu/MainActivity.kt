@@ -1,20 +1,58 @@
 package ddwu.mobile.umc.flo_danu
 
+import android.content.ComponentName
 import android.content.Intent
+import android.content.ServiceConnection
 import android.os.Bundle
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import com.example.flo.LookFragment
 import com.example.flo.SearchFragment
+import com.example.umc_9th.flo_clone.MusicService
 import ddwu.mobile.umc.flo_danu.data.Song
 import ddwu.mobile.umc.flo_danu.databinding.ActivityMainBinding
+import kotlin.math.max
 
 class MainActivity : AppCompatActivity() {
 
     lateinit var binding: ActivityMainBinding
     private var currentSong: Song? = null
+    private var musicService: MusicService? = null
 
     val lilac: Song = Song("LILAC", "아이유 (IU)", R.drawable.img_album_exp2)
+    private var bound = false
+
+    private val handler = Handler(Looper.getMainLooper())
+    private val ticker = object : Runnable {
+        override fun run() {
+            musicService?.let { svc ->
+                val dur = max(svc.duration(), 1)
+                val pos = svc.position()
+                binding.mainSeekbarSb.max = dur
+                binding.mainSeekbarSb.progress = pos
+                // 여기서 미니플레이어 타이틀/가수 등도 갱신 가능
+                if (svc.isPlaying()) handler.postDelayed(this, 100)
+            }
+        }
+    }
+
+    private val connection = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
+            val binder = service as MusicService.MusicBinder
+            musicService = binder.getService()
+            bound = true
+            syncOnce()
+            if (musicService?.isPlaying() == true) startTicker()
+        }
+
+        override fun onServiceDisconnected(name: ComponentName?) {
+            bound = false
+            musicService = null
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -99,6 +137,20 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             false
+        }
+    }
+
+    private fun startTicker() {
+        handler.removeCallbacksAndMessages(null)
+        handler.post(ticker)
+    }
+
+    private fun syncOnce() {
+        musicService?.let { svc ->
+            val dur = max(svc.duration(), 1)
+            val pos = svc.position()
+            binding.mainSeekbarSb.max = dur
+            binding.mainSeekbarSb.progress = pos
         }
     }
 }
