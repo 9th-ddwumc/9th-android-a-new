@@ -237,7 +237,18 @@ class MainActivity : AppCompatActivity() {
                 delay(100)
                 val currentPosition = musicService!!.getCurrentPosition()
                 binding.mainSeekbarSb.progress = currentPosition
+
+                if (musicService!!.isPlaying()) {
+                    binding.mainPlayIb.visibility = View.GONE
+                    binding.mainPauseIb.visibility = View.VISIBLE
+                }
+                else {
+                    binding.mainPauseIb.visibility = View.GONE
+                    binding.mainPlayIb.visibility = View.VISIBLE
+                }
+
             }
+
         }
     }
 }

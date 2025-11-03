@@ -68,6 +68,7 @@ class SongActivity: AppCompatActivity() {
 
 
         //재생&멈춤 버튼 터치 시 MediaPlayer에 반영
+
         binding.songPlayIb.setOnClickListener {
             musicService?.playMusic()
             binding.songPlayIb.visibility = View.GONE
@@ -148,7 +149,20 @@ class SongActivity: AppCompatActivity() {
                 val currentPosition = musicService!!.getCurrentPosition()
                 binding.songSeekbarSb.progress = currentPosition
                 binding.songStartTimeTv.text = milliTotime(currentPosition)
+
+                if (musicService!!.isPlaying()) {
+                    binding.songPlayIb.visibility = View.GONE
+                    binding.songPauseIb.visibility = View.VISIBLE
+                }
+                else {
+                    binding.songPauseIb.visibility = View.GONE
+                    binding.songPlayIb.visibility = View.VISIBLE
+                }
             }
+
+
+
+
         }
     }
 }
