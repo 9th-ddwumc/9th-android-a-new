@@ -3,7 +3,6 @@ package com.example.flo.activity
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
-import com.example.flo.activity.SignUpActivity
 import com.example.flo.databinding.ActivityLoginBinding
 
 class LoginActivity : AppCompatActivity() {

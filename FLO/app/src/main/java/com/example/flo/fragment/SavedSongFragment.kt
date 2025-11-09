@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.flo.R
 import com.example.flo.Song
 import com.example.flo.RVAdapter.SongRVAdapter
+import com.example.flo.SongDatabase
 import com.example.flo.databinding.FragmentLockerSavedsongBinding
 
 class SavedSongFragment : Fragment() {
@@ -24,14 +25,15 @@ class SavedSongFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val dummy = mutableListOf(
-            Song(title = "밤양갱", singer = "BIBI", coverImg = R.drawable.img_album_exp),
-            Song(title = "Hype Boy", singer = "NewJeans", coverImg = R.drawable.img_album_exp2),
-            Song(title = "Love wins all", singer = "IU", coverImg = R.drawable.img_album_exp3)
-        )
+        val songDB = SongDatabase.getInstance(requireContext())!!
+        val likedSongs = songDB.songDao().getLikedSongs(true) // isLike = true 인 노래만
 
-        binding.savedsongRv.layoutManager = LinearLayoutManager(requireContext())
-        binding.savedsongRv.adapter = SongRVAdapter(requireContext(), dummy)
+        if (likedSongs.isNotEmpty()) {
+            binding.savedsongRv.layoutManager = LinearLayoutManager(requireContext())
+            binding.savedsongRv.adapter = SongRVAdapter(requireContext(), likedSongs)
+        } else {
+            binding.savedsongRv.visibility = View.GONE
+        }
     }
 
     override fun onDestroyView() {

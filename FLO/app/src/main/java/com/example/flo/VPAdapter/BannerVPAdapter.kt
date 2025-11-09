@@ -6,13 +6,13 @@ import com.example.flo.fragment.BannerFragment
 
 class BannerVPAdapter(
     fragment: Fragment,
-    private val imageResIds: List<Int>
+    private val bannerImages: List<Int>
 ) : FragmentStateAdapter(fragment) {
 
-    override fun getItemCount(): Int = imageResIds.size
+    override fun getItemCount(): Int = bannerImages.size
 
     override fun createFragment(position: Int): Fragment {
-        // Create a new BannerFragment for the image at this position
-        return BannerFragment.Companion.newInstance(imageResIds[position])
+        // 각 포지션마다 배너 이미지를 전달
+        return BannerFragment.newInstance(bannerImages[position])
     }
 }

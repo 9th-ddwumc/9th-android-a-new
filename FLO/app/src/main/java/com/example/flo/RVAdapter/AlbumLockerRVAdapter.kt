@@ -4,7 +4,7 @@ import android.util.SparseBooleanArray
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.example.flo.Album
+import com.example.flo.model.Album
 import com.example.flo.R
 import com.example.flo.databinding.ItemLockerAlbumBinding
 
@@ -49,6 +49,14 @@ class AlbumLockerRVAdapter : RecyclerView.Adapter<AlbumLockerRVAdapter.ViewHolde
                     val newState = !playingStates.get(pos, false)
                     playingStates.put(pos, newState)
                     notifyItemChanged(pos)
+                }
+            }
+
+            // 전체 아이템 클릭 시 AlbumFragment로 이동
+            binding.root.setOnClickListener {
+                val pos = adapterPosition
+                if (pos != RecyclerView.NO_POSITION) {
+                    mItemClickListener?.onClick(pos)
                 }
             }
         }
