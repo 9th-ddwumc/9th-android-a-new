@@ -1,6 +1,8 @@
 package com.example.umc_9th.flo_clone
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -13,6 +15,20 @@ class HomeFragment: Fragment() {
     lateinit var binding: FragmentHomeBinding
 
     private lateinit var albumData: ArrayList<Album>
+    private lateinit var bannerAdapter: BannerVPAdapter
+
+    private val bannerHandler = Handler(Looper.getMainLooper())
+    private var currentBannerPage = 0
+
+    private val bannerAutoSlide = object : Runnable {
+        override fun run() {
+            if (bannerAdapter.itemCount > 0) {
+                currentBannerPage = (currentBannerPage + 1) % bannerAdapter.itemCount
+                binding.homeBannerVp.setCurrentItem(currentBannerPage, true)
+            }
+            bannerHandler.postDelayed(this, 3000) // 3초 간격
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -52,7 +68,7 @@ class HomeFragment: Fragment() {
         })
 
 
-        val bannerAdapter = BannerVPAdapter(this)
+        bannerAdapter = BannerVPAdapter(this)
         val indicator = binding.homeBannerIndicator
 
         bannerAdapter.addFragment(BannerFragment(R.drawable.img_first_album_default))
@@ -62,7 +78,30 @@ class HomeFragment: Fragment() {
         indicator.setViewPager(binding.homeBannerVp)
 
         binding.homeBannerVp.orientation = ViewPager2.ORIENTATION_HORIZONTAL
+        binding.homeBannerVp.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) {
+                super.onPageSelected(position)
+                currentBannerPage = position
+                bannerHandler.removeCallbacks(bannerAutoSlide)
+                bannerHandler.postDelayed(bannerAutoSlide, 3000)
+            }
+        })
 
         return binding.root
+    }
+
+    override fun onResume() {
+        super.onResume()
+        bannerHandler.postDelayed(bannerAutoSlide, 3000)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        bannerHandler.removeCallbacks(bannerAutoSlide)
+    }
+
+    override fun onDestroyView() {
+        bannerHandler.removeCallbacks(bannerAutoSlide)
+        super.onDestroyView()
     }
 }
