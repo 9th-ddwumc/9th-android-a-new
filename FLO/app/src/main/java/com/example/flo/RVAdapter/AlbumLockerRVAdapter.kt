@@ -7,10 +7,12 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.flo.model.Album
 import com.example.flo.R
 import com.example.flo.databinding.ItemLockerAlbumBinding
+import com.example.flo.room.AlbumDatabase
 
 class AlbumLockerRVAdapter : RecyclerView.Adapter<AlbumLockerRVAdapter.ViewHolder>() {
 
     private val albums = mutableListOf<Album>()
+    fun getAlbums(): List<Album> = albums
     private val playingStates = SparseBooleanArray() // position -> isPlaying
 
     interface MyItemClickListener {
@@ -38,6 +40,10 @@ class AlbumLockerRVAdapter : RecyclerView.Adapter<AlbumLockerRVAdapter.ViewHolde
             binding.itemAlbumMoreIv.setOnClickListener {
                 val pos = adapterPosition
                 if (pos != RecyclerView.NO_POSITION) {
+                    val context = binding.root.context
+                    val albumDB = AlbumDatabase.getInstance(context)!!
+                    val album = albums[pos]
+                    albumDB.albumDao().delete(album) // DB에서 삭제
                     mItemClickListener?.onRemoveAlbum(pos)
                 }
             }
@@ -88,4 +94,5 @@ class AlbumLockerRVAdapter : RecyclerView.Adapter<AlbumLockerRVAdapter.ViewHolde
             notifyItemRangeChanged(position, albums.size - position)
         }
     }
+
 }

@@ -46,12 +46,12 @@ class HomeFragment : Fragment() {
 
         // 더미 앨범 데이터
         albumDatas.apply {
-            add(Album(0, "Butter", "방탄소년단 (BTS)", R.drawable.img_album_exp))
-            add(Album(1, "LILAC", "아이유 (IU)", R.drawable.img_album_exp2))
-            add(Album(2, "Next Level", "에스파 (AESPA)", R.drawable.img_album_exp3))
-            add(Album(3, "Boy with Luv", "방탄소년단 (BTS)", R.drawable.img_album_exp4))
-            add(Album(4, "BBoom BBoom", "모모랜드 (MOMOLAND)", R.drawable.img_album_exp5))
-            add(Album(5, "Weekend", "태연 (Tae Yeon)", R.drawable.img_album_exp6))
+            add(Album(0, "Butter", "방탄소년단 (BTS)", R.drawable.img_album_exp, false))
+            add(Album(0, "LILAC", "아이유 (IU)", R.drawable.img_album_exp2, false))
+            add(Album(0, "Next Level", "에스파 (AESPA)", R.drawable.img_album_exp3, false))
+            add(Album(0, "Boy with Luv", "방탄소년단 (BTS)", R.drawable.img_album_exp4, false))
+            add(Album(0, "BBoom BBoom", "모모랜드 (MOMOLAND)", R.drawable.img_album_exp5, false))
+            add(Album(0, "Weekend", "태연 (Tae Yeon)", R.drawable.img_album_exp6, false))
         }
 
         // 오늘 발매 앨범 RecyclerView (가로)

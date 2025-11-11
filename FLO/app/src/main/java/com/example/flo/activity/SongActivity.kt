@@ -76,14 +76,44 @@ class SongActivity : AppCompatActivity() {
     private fun setPlayer(song: Song) {
         binding.songTitleTv.text = song.title
         binding.songSingerTv.text = song.singer
-        binding.songAlbumIv.setImageResource(song.coverImg ?: R.drawable.img_album_exp)
-        binding.songStartTimeTv.text = formatTime(song.second)
-        binding.songEndTimeTv.text = formatTime(song.playTime)
-        binding.songProgressSb.progress = (song.second * 100) / song.playTime
-        updateLikeIcon(song.isLike)
+        binding.songStartTimeTv.text = String.format("%02d:%02d", song.second / 60, song.second % 60)
+        binding.songEndTimeTv.text = String.format("%02d:%02d", song.playTime / 60, song.playTime % 60)
+        binding.songAlbumIv.setImageResource(song.coverImg!!)
+        binding.songProgressSb.progress = (song.second * 1000 / song.playTime)
 
-        timer = Timer(song.playTime, song.second, song.isPlaying)
-        timer.start()
+        // 기존 미디어 정리
+        if (mediaPlayer != null) {
+            try {
+                mediaPlayer?.stop()
+            } catch (_: IllegalStateException) { }
+            mediaPlayer?.release()
+            mediaPlayer = null
+        }
+
+        // 새로운 MediaPlayer 생성
+        mediaPlayer = MediaPlayer.create(this, song.music)
+
+        // OnPreparedListener로 start() 처리
+        mediaPlayer?.setOnPreparedListener {
+            if (song.isPlaying) {
+                it.start()
+            }
+        }
+
+        // MediaPlayer 준비 상태 체크 후 seek
+        try {
+            mediaPlayer?.seekTo(song.second * 1000)
+        } catch (e: IllegalStateException) {
+            e.printStackTrace()
+        }
+
+        if (song.isLike) {
+            binding.songLikeIb.setImageResource(R.drawable.ic_my_like_on)
+        } else {
+            binding.songLikeIb.setImageResource(R.drawable.ic_my_like_off)
+        }
+
+        startTimer()
         setPlayerStatus(song.isPlaying)
     }
 
@@ -113,12 +143,27 @@ class SongActivity : AppCompatActivity() {
     private fun setPlayerStatus(isPlaying: Boolean) {
         val song = songs[nowPos]
         song.isPlaying = isPlaying
-        timer.isPlaying = isPlaying
+
+        if (::timer.isInitialized) timer.isPlaying = isPlaying
 
         if (isPlaying) {
+            if (mediaPlayer?.isPlaying == false) {
+                try {
+                    mediaPlayer?.start()
+                } catch (e: IllegalStateException) {
+                    Log.e("MediaPlayer", "Cannot start(): ${e.message}")
+                }
+            }
             binding.songPlayIb.visibility = View.GONE
             binding.songPauseIb.visibility = View.VISIBLE
         } else {
+            try {
+                if (mediaPlayer?.isPlaying == true) {
+                    mediaPlayer?.pause()
+                }
+            } catch (e: IllegalStateException) {
+                Log.e("MediaPlayer", "Cannot pause(): ${e.message}")
+            }
             binding.songPlayIb.visibility = View.VISIBLE
             binding.songPauseIb.visibility = View.GONE
         }
@@ -154,7 +199,7 @@ class SongActivity : AppCompatActivity() {
             try {
                 while (second < playTime) {
                     if (isPlaying) {
-                        sleep(1000)
+                        sleep(500)
                         second++
                         runOnUiThread {
                             binding.songProgressSb.progress = (second * 100) / playTime
@@ -166,5 +211,11 @@ class SongActivity : AppCompatActivity() {
                 Log.d("Timer", "Thread stopped.")
             }
         }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        mediaPlayer?.release()
+        mediaPlayer = null
     }
 }

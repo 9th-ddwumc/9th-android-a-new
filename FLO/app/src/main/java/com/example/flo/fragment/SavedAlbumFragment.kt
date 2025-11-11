@@ -10,6 +10,7 @@ import com.example.flo.model.Album
 import com.example.flo.RVAdapter.AlbumLockerRVAdapter
 import com.example.flo.R
 import com.example.flo.databinding.FragmentLockerSavedalbumBinding
+import com.example.flo.room.AlbumDatabase
 
 class SavedAlbumFragment : Fragment() {
 
@@ -30,20 +31,20 @@ class SavedAlbumFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val dummy = arrayListOf(
-            Album(title = "LILAC", singer = "IU", coverImg = R.drawable.img_album_exp2),
-            Album(title = "New Jeans", singer = "NewJeans", coverImg = R.drawable.img_album_exp3),
-            Album(title = "BUTTER", singer = "BTS", coverImg = R.drawable.img_album_exp),
-            Album(title = "SEVEN", singer = "Jung Kook", coverImg = R.drawable.img_album_exp4),
-        )
+        val albumDB = AlbumDatabase.getInstance(requireContext())!!
+        val likedAlbums = albumDB.albumDao().getLikedAlbums() // isLike = true인 앨범만 가져오기
 
         adapter = AlbumLockerRVAdapter().apply {
             setMyItemClickListener(object : AlbumLockerRVAdapter.MyItemClickListener {
                 override fun onRemoveAlbum(position: Int) {
+                    val album = adapter.getAlbums()[position]
+                    album.isLike = false
+                    albumDB.albumDao().updateIsLikeById(false, album.id)
                     removeAlbum(position)
                 }
 
                 override fun onClick(position: Int) {
+                    // 클릭 이벤트
                 }
             })
         }
@@ -52,23 +53,7 @@ class SavedAlbumFragment : Fragment() {
         binding.savedalbumRv.setHasFixedSize(true)
         binding.savedalbumRv.adapter = adapter
 
-        adapter.addAlbums(dummy)
-
-
-        // pause <-> play (전체듣기)
-
-        // val playButton = binding.savedalbumPlayAllIb
-        // var isPlaying = false
-
-        // playButton.setOnClickListener {
-        //     if (isPlaying) {
-        //         playButton.setImageResource(R.drawable.btn_miniplay_mvplay)
-        //         isPlaying = false
-        //     } else {
-        //         playButton.setImageResource(R.drawable.btn_miniplay_mvpause)
-        //         isPlaying = true
-        //     }
-        // }
+        adapter.addAlbums(ArrayList(likedAlbums))
     }
 
     override fun onDestroyView() {

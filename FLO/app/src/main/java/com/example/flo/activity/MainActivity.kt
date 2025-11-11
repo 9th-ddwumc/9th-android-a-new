@@ -1,6 +1,7 @@
 package com.example.flo.activity
 
 import android.content.Intent
+import android.media.MediaPlayer
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.os.Handler
@@ -19,6 +20,7 @@ class MainActivity : AppCompatActivity() {
     private var song: Song = Song()
     private val handler = Handler(Looper.getMainLooper())
     private var isUpdatingSeekBar = false
+    private var mediaPlayer: MediaPlayer? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -123,17 +125,28 @@ class MainActivity : AppCompatActivity() {
         binding.mainPlayingSingerTv.text = song.singer
         binding.mainMiniSeekbar.progress = (song.second * 100) / song.playTime
 
+        mediaPlayer?.release()
+        if (song.music != 0) {
+            mediaPlayer = MediaPlayer.create(this, song.music)
+            mediaPlayer?.seekTo(song.second * 1000)
+        } else {
+            mediaPlayer = null
+            Log.e("MainActivity", "music 리소스 ID가 0입니다: ${song.title}")
+        }
+
         updatePlayPauseIcon(song.isPlaying)
 
         binding.mainPlayIv.setOnClickListener {
             song.isPlaying = true
             updatePlayPauseIcon(true)
+            mediaPlayer?.start()
             startSeekBarUpdate()
         }
 
         binding.mainPauseIv.setOnClickListener {
             song.isPlaying = false
             updatePlayPauseIcon(false)
+            mediaPlayer?.pause()
             stopSeekBarUpdate()
         }
     }
@@ -178,6 +191,13 @@ class MainActivity : AppCompatActivity() {
         isUpdatingSeekBar = false
     }
 
+    override fun onPause() {
+        super.onPause()
+        mediaPlayer?.pause()
+        mediaPlayer?.release()
+        mediaPlayer = null
+    }
+
     // --- 더미 데이터 입력 ---
     private fun inputDummySongs() {
         val songDB = SongDatabase.getInstance(this)!!
@@ -185,12 +205,12 @@ class MainActivity : AppCompatActivity() {
         if (songs.isNotEmpty()) return
 
         val sampleSongs = listOf(
-            Song("Lilac", "아이유 (IU)", 0, 200, false, 0, R.drawable.img_album_exp2, false),
-            Song("Flu", "아이유 (IU)", 0, 200, false, 0, R.drawable.img_album_exp2, false),
-            Song("Butter", "방탄소년단 (BTS)", 0, 190, false, 0, R.drawable.img_album_exp, false),
-            Song("Next Level", "에스파 (AESPA)", 0, 210, false, 0, R.drawable.img_album_exp3, false),
-            Song("Boy with Luv", "방탄소년단 (BTS)", 0, 230, false, 0, R.drawable.img_album_exp4, false),
-            Song("BBoom BBoom", "모모랜드 (MOMOLAND)", 0, 240, false, 0, R.drawable.img_album_exp5, false)
+            Song("Lilac", "아이유 (IU)", 0, 200, false, R.raw.music_lilac, R.drawable.img_album_exp2, false),
+            Song("Flu", "아이유 (IU)", 0, 200, false, R.raw.music_flu, R.drawable.img_album_exp2, false),
+            Song("Butter", "방탄소년단 (BTS)", 0, 190, false, R.raw.music_butter, R.drawable.img_album_exp, false),
+            Song("Next Level", "에스파 (AESPA)", 0, 210, false, R.raw.music_next, R.drawable.img_album_exp3, false),
+            Song("Boy with Luv", "방탄소년단 (BTS)", 0, 230, false, R.raw.music_boy, R.drawable.img_album_exp4, false),
+            Song("BBoom BBoom", "모모랜드 (MOMOLAND)", 0, 240, false, R.raw.music_bboom, R.drawable.img_album_exp5, false)
         )
         sampleSongs.forEach { songDB.songDao().insert(it) }
     }
@@ -200,10 +220,10 @@ class MainActivity : AppCompatActivity() {
         val albums = songDB.albumDao().getAlbums()
         if (albums.isNotEmpty()) return
 
-        songDB.albumDao().insert(com.example.flo.model.Album(0, "IU 5th Album 'LILAC'", "아이유 (IU)", R.drawable.img_album_exp2))
-        songDB.albumDao().insert(com.example.flo.model.Album(1, "Butter", "방탄소년단 (BTS)", R.drawable.img_album_exp))
-        songDB.albumDao().insert(com.example.flo.model.Album(2, "Next Level Remixes", "에스파 (AESPA)", R.drawable.img_album_exp3))
-        songDB.albumDao().insert(com.example.flo.model.Album(3, "MAP OF THE SOUL : PERSONA", "방탄소년단 (BTS)", R.drawable.img_album_exp4))
-        songDB.albumDao().insert(com.example.flo.model.Album(4, "GREAT!", "모모랜드 (MOMOLAND)", R.drawable.img_album_exp5))
+        songDB.albumDao().insert(com.example.flo.model.Album(0, "IU 5th Album 'LILAC'", "아이유 (IU)", R.drawable.img_album_exp2, false))
+        songDB.albumDao().insert(com.example.flo.model.Album(0, "Butter", "방탄소년단 (BTS)", R.drawable.img_album_exp, false))
+        songDB.albumDao().insert(com.example.flo.model.Album(0, "Next Level Remixes", "에스파 (AESPA)", R.drawable.img_album_exp3, false))
+        songDB.albumDao().insert(com.example.flo.model.Album(0, "MAP OF THE SOUL : PERSONA", "방탄소년단 (BTS)", R.drawable.img_album_exp4, false))
+        songDB.albumDao().insert(com.example.flo.model.Album(0, "GREAT!", "모모랜드 (MOMOLAND)", R.drawable.img_album_exp5, false))
     }
 }
