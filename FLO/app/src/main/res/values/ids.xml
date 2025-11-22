@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="album_content_vp" type="id" />
+    <item name="signup_email_id_et" type="id" />
+    <item name="signup_email_domain_et" type="id" />
+    <item name="signup_pw_et" type="id" />
+    <item name="signup_pw_check_et" type="id" />
+    <item name="signup_complete_btn" type="id" />
+    <item name="signup_email_id_til" type="id" />
+    <item name="signup_email_domain_til" type="id" />
+    <item name="signup_pw_til" type="id" />
+    <item name="signup_pw_check_til" type="id" />
+</resources>
