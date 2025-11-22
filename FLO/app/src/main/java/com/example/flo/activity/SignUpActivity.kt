@@ -5,10 +5,10 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.flo.databinding.ActivitySignupBinding
-import com.example.flo.model.network.SignUpRequest
 import com.example.flo.network.AuthRepository
-import com.example.flo.network.AuthView
 import com.example.flo.network.NetworkManager
+import com.example.flo.network.dto.AuthView
+import com.example.flo.network.dto.SignUpRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 class SignUpActivity : AppCompatActivity(), AuthView {
 
     private lateinit var binding: ActivitySignupBinding
-    private val repository = AuthRepository(NetworkManager.authService)
+    private val repository = AuthRepository()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,7 +52,7 @@ class SignUpActivity : AppCompatActivity(), AuthView {
         val request = SignUpRequest(
             email = email,
             password = pw,
-            nickname = nickname
+            name = nickname
         )
 
         CoroutineScope(Dispatchers.IO).launch {

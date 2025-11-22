@@ -1,4 +1,4 @@
-package com.example.flo.network
+package com.example.flo.network.dto
 
 interface AuthView {
     fun onLoginSuccess(memberId: Int, accessToken: String, name: String)

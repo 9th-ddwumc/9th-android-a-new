@@ -1,11 +1,13 @@
 package com.example.flo.network
 
-import com.example.flo.model.network.*
-import com.example.flo.network.AuthService
 import com.example.flo.network.dto.LoginData
 import com.example.flo.network.dto.LoginRequest
+import com.example.flo.network.dto.SignUpData
+import com.example.flo.network.dto.SignUpRequest
 
-class AuthRepository(private val service: AuthService) {
+class AuthRepository {
+
+    private val service = NetworkManager.authService
 
     suspend fun login(req: LoginRequest): Result<LoginData> {
         return try {
@@ -13,11 +15,10 @@ class AuthRepository(private val service: AuthService) {
 
             if (response.isSuccessful) {
                 val body = response.body()
-
                 if (body?.data != null) {
-                    Result.success(body.data!!)
+                    Result.success(body.data)
                 } else {
-                    Result.failure(Exception("응답 데이터가 비어 있습니다."))
+                    Result.failure(Exception(body?.message ?: "응답 데이터 비어 있음"))
                 }
             } else {
                 Result.failure(Exception("HTTP ${response.code()} : ${response.message()}"))
@@ -28,12 +29,17 @@ class AuthRepository(private val service: AuthService) {
         }
     }
 
-    suspend fun signup(req: SignUpRequest): Result<Unit> {
+    suspend fun signup(req: SignUpRequest): Result<SignUpData> {
         return try {
             val response = service.signUp(req)
 
             if (response.isSuccessful) {
-                Result.success(Unit)
+                val body = response.body()
+                if (body?.data != null) {
+                    Result.success(body.data!!)
+                } else {
+                    Result.failure(Exception("응답 데이터가 비어 있음"))
+                }
             } else {
                 Result.failure(Exception("회원가입 실패: ${response.message()}"))
             }

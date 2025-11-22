@@ -1,4 +1,4 @@
-package com.example.flo.network.model
+package com.example.flo.network.dto
 
 data class SignUpData(
     val memberId: Int,

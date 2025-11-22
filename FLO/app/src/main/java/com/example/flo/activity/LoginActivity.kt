@@ -4,14 +4,20 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.example.flo.network.NetworkManager
+import androidx.lifecycle.lifecycleScope
 import androidx.room.Room
-import com.example.flo.databinding.ActivityLoginBinding
 import com.example.flo.SongDatabase
+import com.example.flo.databinding.ActivityLoginBinding
+import com.example.flo.network.AuthRepository
+import com.example.flo.network.dto.LoginRequest
+import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityLoginBinding
     private lateinit var songDB: SongDatabase
+    private lateinit var authRepository: AuthRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,6 +30,8 @@ class LoginActivity : AppCompatActivity() {
             SongDatabase::class.java,
             "song-database"
         ).allowMainThreadQueries().build()
+
+        authRepository = AuthRepository()
 
         // 회원가입 이동
         binding.loginSignupTv.setOnClickListener {
@@ -47,20 +55,22 @@ class LoginActivity : AppCompatActivity() {
         }
 
         val email = "$emailId@$emailDomain"
+        val request = LoginRequest(email, password)
 
-        // DB에서 user 조회
-        val user = songDB.userDao().getUser(email, password)
+        lifecycleScope.launch {
+            val result = authRepository.login(request)
 
-        if (user != null) {
-            saveUserId(user.id)
-            Toast.makeText(this, "${user.email}님 환영합니다!", Toast.LENGTH_SHORT).show()
+            result.onSuccess { loginData ->
+                Toast.makeText(this@LoginActivity, "${loginData.name}님 환영합니다!", Toast.LENGTH_SHORT).show()
 
-            val intent = Intent(this, MainActivity::class.java)
-            startActivity(intent)
-            finish()
+                saveUserId(loginData.memberId)
 
-        } else {
-            Toast.makeText(this, "이메일 또는 비밀번호가 올바르지 않습니다.", Toast.LENGTH_SHORT).show()
+                val intent = Intent(this@LoginActivity, MainActivity::class.java)
+                startActivity(intent)
+                finish()
+            }.onFailure {
+                Toast.makeText(this@LoginActivity, "로그인 실패: ${it.message}", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
